@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're invited to a trip on TripMate</title>
+<meta name="description" content="Join the trip on TripMate: one place for the plan, the expenses and who owes whom.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TripMate">
+<meta property="og:title" content="You're invited to a trip on TripMate">
+<meta property="og:description" content="Tap to see the trip and join the group: plan together, split costs, settle up.">
+<meta property="og:image" content="https://talhafiaz-stack.github.io/tripmate-web/og.png">
+<meta property="og:url" content="https://talhafiaz-stack.github.io/tripmate-web/invite/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1F3A">
+<meta name="robots" content="noindex">
+<style>
+  :root { --navy: #0B1F3A; --ink-2: #51607A; --line: #E3E8EF; --blue: #1764D6; --orange: #F08A24; --bg: #F4F6F9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Manrope, -apple-system, Roboto, "Segoe UI", sans-serif; background: var(--bg); color: var(--navy); }
+  header { background: var(--navy); color: #fff; padding: 28px 20px 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: .2px; }
+  .brand svg { width: 34px; height: 34px; }
+  main { max-width: 440px; margin: -52px auto 40px; padding: 0 16px; }
+  .card { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(11,31,58,.10); }
+  .who { color: var(--ink-2); font-size: 15px; margin: 0 0 6px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 14px; }
+  .meta { display: grid; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; color: var(--ink-2); font-size: 15px; }
+  .meta b { color: var(--navy); font-weight: 700; }
+  .btn { display: block; width: 100%; text-align: center; padding: 15px 18px; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none; }
+  .primary { background: var(--navy); color: #fff; }
+  .secondary { margin-top: 10px; background: #fff; color: var(--navy); border: 1.5px solid var(--line); }
+  .code { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  .code strong { display: block; margin-top: 6px; font: 700 18px/1.4 ui-monospace, Menlo, monospace; color: var(--navy); letter-spacing: 1px; word-break: break-all; }
+  .muted { color: var(--ink-2); font-size: 15px; }
+  .skeleton { height: 18px; border-radius: 6px; background: linear-gradient(90deg, #eef1f5, #f7f9fb, #eef1f5); margin-bottom: 10px; }
+  footer { text-align: center; color: var(--ink-2); font-size: 13px; }
+  .totals { margin: 0 0 18px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 14px; }
+  .totals li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; font-size: 15px; color: var(--ink-2); }
+  .totals li + li { border-top: 1px solid var(--line); }
+  .totals b { color: var(--navy); }
+  .net { margin: 0 0 18px; padding: 16px; border-radius: 14px; background: var(--bg); }
+  .net .label { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
+  .net .amount { font-size: 28px; font-weight: 800; margin: 0; }
+  .owe { color: #B4321F; } .owed { color: #12805C; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="220" fill="#16325A"/><rect x="262" y="280" width="500" height="120" rx="44" fill="#fff"/><rect x="452" y="280" width="120" height="480" rx="44" fill="#fff"/><circle cx="745" cy="675" r="55" fill="#F08A24"/></svg>
+    TripMate
+  </div>
+</header>
+<main>
+  <div class="card" id="card">
+    <div class="skeleton" style="width:55%"></div>
+    <div class="skeleton" style="width:85%;height:28px"></div>
+    <div class="skeleton" style="width:70%"></div>
+  </div>
+  <p></p>
+  <footer>TripMate keeps the plan, the expenses and who owes whom in one place.</footer>
+</main>
+<script>
+  // Public values only: the project URL and its publishable key are meant to be in client apps.
+  var SUPABASE_URL = 'https://ydpauoefmwexutaywlba.supabase.co';
+  var PUBLISHABLE_KEY = 'sb_publishable_AxuLLawkJ7kGDlfPxYy05A_l6wSNSuI';
+  var PACKAGE = 'com.tripmate.app';
+  var STORE = 'https://play.google.com/store/apps/details?id=' + PACKAGE;
+
+  var params = new URLSearchParams(location.search);
+  var token = (params.get('t') || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  var card = document.getElementById('card');
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    for (var k in attrs || {}) node.setAttribute(k, attrs[k]);
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function fmt(iso) {
+    var d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function openLink() {
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    return isAndroid
+      ? 'intent://invite/' + token + '#Intent;scheme=tripmate;package=' + PACKAGE + ';S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end'
+      : 'tripmate://invite/' + token;
+  }
+  // Money arrives in minor units (paisa, cents).
+  var ZERO_DECIMALS = { JPY: 1, KRW: 1, VND: 1, CLP: 1, ISK: 1 };
+  function money(minor, currency) {
+    var digits = ZERO_DECIMALS[currency] ? 0 : 2;
+    var value = Math.abs(minor) / Math.pow(10, digits);
+    var hasFraction = Math.round(value * 100) % 100 !== 0;
+    var number = value.toLocaleString('en-US', { minimumFractionDigits: hasFraction ? digits : 0, maximumFractionDigits: digits });
+    return (currency === 'PKR' ? 'Rs ' : currency + ' ') + number;
+  }
+  function showGuest(preview) {
+    var g = preview.guest;
+    document.title = 'Your share of “' + preview.title + '” on TripMate';
+    card.appendChild(el('p', { class: 'who' }, 'Hi ' + (g.firstName || 'there') + ', here is your share of'));
+    card.appendChild(el('h1', {}, preview.title));
+    var net = el('div', { class: 'net' });
+    if (g.netMinor < 0) {
+      net.appendChild(el('p', { class: 'label' }, 'You owe the group'));
+      net.appendChild(el('p', { class: 'amount owe' }, money(g.netMinor, g.currency)));
+    } else if (g.netMinor > 0) {
+      net.appendChild(el('p', { class: 'label' }, 'The group owes you'));
+      net.appendChild(el('p', { class: 'amount owed' }, money(g.netMinor, g.currency)));
+    } else {
+      net.appendChild(el('p', { class: 'label' }, 'Your balance'));
+      net.appendChild(el('p', { class: 'amount' }, 'All settled'));
+    }
+    card.appendChild(net);
+    var totals = el('ul', { class: 'totals' });
+    function line(label, value) {
+      var li = el('li', {}, label); li.appendChild(el('b', {}, value)); totals.appendChild(li);
+    }
+    line('Your share of the costs', money(g.shareMinor, g.currency));
+    line('You paid', money(g.paidMinor, g.currency));
+    card.appendChild(totals);
+    card.appendChild(el('p', { class: 'muted' }, 'Get the TripMate app to see every expense and settle up. Opening this link in the app makes these expenses yours.'));
+    card.appendChild(el('p'));
+    actions(card, 'See the details in TripMate');
+  }
+  function actions(parent, primaryLabel) {
+    parent.appendChild(el('a', { class: 'btn primary', href: openLink() }, primaryLabel || 'Open in TripMate'));
+    parent.appendChild(el('a', { class: 'btn secondary', href: STORE }, 'Get the app'));
+    var code = el('div', { class: 'code' }, 'Or open TripMate, choose “Join with a code” and enter:');
+    code.appendChild(el('strong', {}, token.replace(/(.{4})(?=.)/g, '$1-')));
+    parent.appendChild(code);
+  }
+  function show(preview) {
+    card.textContent = '';
+    if (!preview || preview.status !== 'valid') {
+      card.appendChild(el('h1', {}, 'This invitation is no longer open'));
+      card.appendChild(el('p', { class: 'muted' }, 'It may have expired, been used, or been withdrawn. Ask the person who invited you for a new link.'));
+      return;
+    }
+    if (preview.guest) {
+      showGuest(preview);
+      return;
+    }
+    document.title = 'Join “' + preview.title + '” on TripMate';
+    card.appendChild(el('p', { class: 'who' }, (preview.inviterFirstName || 'A friend') + ' invited you to'));
+    card.appendChild(el('h1', {}, preview.title));
+    var meta = el('ul', { class: 'meta' });
+    var where = el('li'); where.appendChild(el('b', {}, preview.destination)); meta.appendChild(where);
+    meta.appendChild(el('li', {}, fmt(preview.startDate) + ' – ' + fmt(preview.endDate)));
+    meta.appendChild(el('li', {}, preview.memberCount + (preview.memberCount === 1 ? ' person' : ' people') + ' already in the trip'));
+    card.appendChild(meta);
+    actions(card);
+  }
+
+  if (token.length < 8) {
+    show(null);
+  } else {
+    fetch(SUPABASE_URL + '/rest/v1/rpc/invite_link_preview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE_KEY },
+      body: JSON.stringify({ p_token: token })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(show)
+      .catch(function () {
+        card.textContent = '';
+        card.appendChild(el('h1', {}, 'You are invited to a trip'));
+        card.appendChild(el('p', { class: 'muted' }, 'The details could not be loaded right now, but the invitation still works.'));
+        actions(card);
+      });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A trip plan on TripMate</title>
+<meta name="description" content="A day-by-day trip plan shared on TripMate. Copy it and start your own trip in a tap.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TripMate">
+<meta property="og:title" content="A trip plan on TripMate">
+<meta property="og:description" content="A day-by-day trip plan you can copy into TripMate and make your own.">
+<meta property="og:image" content="https://talhafiaz-stack.github.io/tripmate-web/og.png">
+<meta property="og:url" content="https://talhafiaz-stack.github.io/tripmate-web/plan/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1F3A">
+<meta name="robots" content="index, follow">
+<style>
+  :root { --navy: #0B1F3A; --ink-2: #51607A; --line: #E3E8EF; --blue: #1764D6; --orange: #F08A24; --bg: #F4F6F9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Manrope, -apple-system, Roboto, "Segoe UI", sans-serif; background: var(--bg); color: var(--navy); }
+  header { background: var(--navy); color: #fff; padding: 28px 20px 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: .2px; }
+  .brand svg { width: 34px; height: 34px; }
+  main { max-width: 440px; margin: -52px auto 40px; padding: 0 16px; }
+  .card { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(11,31,58,.10); }
+  .who { color: var(--ink-2); font-size: 15px; margin: 0 0 6px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 14px; }
+  .meta { display: grid; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; color: var(--ink-2); font-size: 15px; }
+  .meta b { color: var(--navy); font-weight: 700; }
+  .btn { display: block; width: 100%; text-align: center; padding: 15px 18px; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none; }
+  .primary { background: var(--navy); color: #fff; }
+  .secondary { margin-top: 10px; background: #fff; color: var(--navy); border: 1.5px solid var(--line); }
+  .code { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  .code strong { display: block; margin-top: 6px; font: 700 18px/1.4 ui-monospace, Menlo, monospace; color: var(--navy); letter-spacing: 1px; word-break: break-all; }
+  .muted { color: var(--ink-2); font-size: 15px; }
+  .skeleton { height: 18px; border-radius: 6px; background: linear-gradient(90deg, #eef1f5, #f7f9fb, #eef1f5); margin-bottom: 10px; }
+  footer { text-align: center; color: var(--ink-2); font-size: 13px; }
+  .totals { margin: 0 0 18px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 14px; }
+  .totals li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; font-size: 15px; color: var(--ink-2); }
+  .totals li + li { border-top: 1px solid var(--line); }
+  .totals b { color: var(--navy); }
+  .net { margin: 0 0 18px; padding: 16px; border-radius: 14px; background: var(--bg); }
+  .net .label { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
+  .net .amount { font-size: 28px; font-weight: 800; margin: 0; }
+  .owe { color: #B4321F; } .owed { color: #12805C; }
+  .day { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .day h2 { font-size: 17px; margin: 0 0 10px; }
+  .item { margin: 0 0 10px; }
+  .item b { display: block; font-size: 15px; }
+  .item span { color: var(--ink-2); font-size: 14px; }
+  .summary { font-size: 15px; line-height: 1.5; margin: 0 0 16px; }
+  .cta { margin-top: 22px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="220" fill="#16325A"/><rect x="262" y="280" width="500" height="120" rx="44" fill="#fff"/><rect x="452" y="280" width="120" height="480" rx="44" fill="#fff"/><circle cx="745" cy="675" r="55" fill="#F08A24"/></svg>
+    TripMate
+  </div>
+</header>
+<main>
+  <div class="card" id="card">
+    <div class="skeleton" style="width:55%"></div>
+    <div class="skeleton" style="width:85%;height:28px"></div>
+    <div class="skeleton" style="width:70%"></div>
+  </div>
+  <p></p>
+  <footer>TripMate keeps the plan, the expenses and who owes whom in one place.</footer>
+</main>
+<script>
+  // Public values only: the project URL and its publishable key are meant to be in client apps.
+  var SUPABASE_URL = 'https://ydpauoefmwexutaywlba.supabase.co';
+  var PUBLISHABLE_KEY = 'sb_publishable_AxuLLawkJ7kGDlfPxYy05A_l6wSNSuI';
+  var PACKAGE = 'com.tripmate.app';
+  var STORE = 'https://play.google.com/store/apps/details?id=' + PACKAGE;
+
+  var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
+  var card = document.getElementById('card');
+  var TYPES = { destination: 'Visit', activity: 'Activity', hotel: 'Stay', restaurant: 'Food', transport: 'Travel',
+                flight: 'Flight', meeting_point: 'Meet', other: 'Plan' };
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    for (var k in attrs || {}) node.setAttribute(k, attrs[k]);
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function money(minor, currency) {
+    var value = Math.round(minor / 100);
+    return (currency === 'PKR' ? 'Rs ' : currency + ' ') + value.toLocaleString('en-US');
+  }
+  function openLink() {
+    return /Android/i.test(navigator.userAgent)
+      ? 'intent://plan/' + id + '#Intent;scheme=tripmate;package=' + PACKAGE + ';S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end'
+      : 'tripmate://plan/' + id;
+  }
+  function gone() {
+    card.textContent = '';
+    card.appendChild(el('h1', {}, 'This plan is no longer shared'));
+    card.appendChild(el('p', { class: 'muted' }, 'The group that shared it has taken it down. TripMate has more plans from travellers in Explore.'));
+    card.appendChild(el('a', { class: 'btn primary', href: STORE }, 'Get TripMate'));
+  }
+  function show(plan) {
+    if (!plan) { gone(); return; }
+    card.textContent = '';
+    document.title = plan.title + ' · a trip plan on TripMate';
+    var facts = [plan.dayCount + (plan.dayCount === 1 ? ' day' : ' days'), plan.stopCount + ' stops'];
+    if (plan.costPerPersonMinor && plan.currency) facts.push('about ' + money(plan.costPerPersonMinor, plan.currency) + ' per person');
+    card.appendChild(el('p', { class: 'who' }, plan.destination || 'Trip plan'));
+    card.appendChild(el('h1', {}, plan.title));
+    card.appendChild(el('p', { class: 'muted' }, facts.join(' · ')));
+    if (plan.summary) card.appendChild(el('p', { class: 'summary' }, plan.summary));
+    var days = {};
+    var order = [];
+    (plan.items || []).forEach(function (item) {
+      if (!days[item.dayNumber]) { days[item.dayNumber] = { title: null, items: [] }; order.push(item.dayNumber); }
+      days[item.dayNumber].title = days[item.dayNumber].title || item.dayTitle;
+      days[item.dayNumber].items.push(item);
+    });
+    order.forEach(function (n) {
+      var day = el('section', { class: 'day' });
+      day.appendChild(el('h2', {}, 'Day ' + n + (days[n].title ? ' · ' + days[n].title : '')));
+      days[n].items.forEach(function (item) {
+        var row = el('div', { class: 'item' });
+        row.appendChild(el('b', {}, item.title));
+        row.appendChild(el('span', {}, [item.startTime, item.locationName || TYPES[item.itemType] || 'Plan'].filter(Boolean).join(' · ')));
+        day.appendChild(row);
+      });
+      card.appendChild(day);
+    });
+    var cta = el('div', { class: 'cta' });
+    cta.appendChild(el('a', { class: 'btn primary', href: openLink() }, 'Use this plan in TripMate'));
+    cta.appendChild(el('a', { class: 'btn secondary', href: STORE }, 'Get the app'));
+    card.appendChild(cta);
+  }
+
+  if (!/^[0-9a-f-]{36}$/.test(id)) {
+    gone();
+  } else {
+    fetch(SUPABASE_URL + '/rest/v1/rpc/get_public_itinerary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE_KEY },
+      body: JSON.stringify({ p_id: id })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(show)
+      .catch(function () {
+        card.textContent = '';
+        card.appendChild(el('h1', {}, 'The plan could not be loaded'));
+        card.appendChild(el('p', { class: 'muted' }, 'Check your connection and try again.'));
+      });
+  }
+</script>
+</body>
+</html>
