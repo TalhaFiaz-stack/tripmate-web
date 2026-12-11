@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lLRSpfUaZOfL6lqIfRi4SuHe4iuP8fJQF1GtT7abOXY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ydpauoefmwexutaywlba.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A trip plan on TripMate</title>
@@ -137,7 +137,8 @@
     card.appendChild(cta);
   }
 
-  if (!/^[0-9a-f-]{36}$/.test(id)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) {
+    id = '';
     gone();
   } else {
     fetch(SUPABASE_URL + '/rest/v1/rpc/get_public_itinerary', {
